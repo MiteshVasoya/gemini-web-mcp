@@ -1,80 +1,151 @@
-# Gemini Web MCP Server
+<div align="center">
 
-A standalone local Rust application that acts as an MCP (Model Context Protocol) server for Google's Gemini Web interface. 
+# ♊ Gemini Web MCP
 
-It uses the Chrome DevTools Protocol (CDP) to drive an isolated local Chrome profile, allowing AI agents (like Claude Desktop, Hermes, or Cursor) to interact with Gemini 4 (Carbon, Neon, Hydrogen) **without requiring API keys or third-party web scrapers**.
+**A standalone local Rust application that drives Google's Gemini Web UI via the Chrome DevTools Protocol, enabling AI agents and IDEs to use Gemini 4 without API keys.**
 
-## Features
+</div>
 
-* **Zero API Keys:** Uses your existing logged-in Gemini web session.
-* **Isolated Profile:** Creates a separate Chrome user-data-dir (default: `~/.hermes/gemini-web-chrome`) so it doesn't interfere with your main browser.
-* **MCP Compliant:** Fully implements the Model Context Protocol (JSON-RPC 2.0 over stdio) for seamless integration with AI IDEs and agents.
-* **CLI Built-in:** Includes a built-in terminal CLI for direct chatting and debugging.
-* **Anti-Abuse Guardrails:** Includes a built-in 20-second cooldown jitter to prevent automated lockouts on workspace accounts.
+<p align="center">
+  <a href="https://github.com/MiteshVasoya/gemini-web-mcp/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/MiteshVasoya/gemini-web-mcp?style=for-the-badge&logo=github&color=blue"></a>
+  <a href="https://github.com/MiteshVasoya/gemini-web-mcp/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/MiteshVasoya/gemini-web-mcp?style=for-the-badge&color=blue"></a>
+  <a href="https://www.rust-lang.org"><img alt="Rust" src="https://img.shields.io/badge/rust-1.78%2B-orange?style=for-the-badge&logo=rust"></a>
+  <a href="#"><img alt="Keys" src="https://img.shields.io/badge/api_keys-ZERO-brightgreen?style=for-the-badge"></a>
+</p>
 
-## Prerequisites
 
-* **Rust:** Install via [rustup](https://rustup.rs/) (`cargo`).
-* **Google Chrome or Chromium:** Must be installed on your system.
+---
 
-## Installation
+## 📖 Table of Contents
 
-```bash
-git clone https://github.com/<YOUR_USERNAME>/gemini-web-mcp.git
-cd gemini-web-mcp
-cargo build --release
+* [✨ Features](#-features)
+* [🤔 How It Works](#-how-it-works)
+* [🚀 Getting Started](#-getting-started)
+  * [Prerequisites](#prerequisites)
+  * [Installation & First-Time Login](#installation--first-time-login)
+* [⚙️ Usage](#️-usage)
+  * [MCP Server Mode](#mcp-server-mode)
+  * [Command-Line (CLI) Mode](#command-line-cli-mode)
+* [⚠️ Limitations & Disclaimers](#️-limitations--disclaimers)
+
+## ✨ Features
+
+* **Zero API Keys:** Uses your existing, authenticated Google session in the Gemini web app.
+* **Complete Isolation:** Creates and uses a dedicated Chrome profile, leaving your main browser session untouched.
+* **MCP Compliant:** Implements the Model Context Protocol (JSON-RPC 2.0 over stdio) for seamless integration with AI agents like Hermes, Cursor, and Continue.dev.
+* **Built-in CLI:** A powerful command-line interface for direct interaction, debugging, and daemon management.
+* **Anti-Abuse Guardrails:** Enforces a 20-second cooldown with jitter to prevent your workspace account from being rate-limited.
+
+## 🤔 How It Works
+
+This tool acts as a bridge between a local AI agent and the Gemini web interface. It launches a headless Chrome instance, connects to it via the Chrome DevTools Protocol (CDP), and translates MCP requests into browser automation actions.
+
+```mermaid
+graph TD
+    A[AI Agent / IDE] -- JSON-RPC (stdio) --> B{Gemini Web MCP};
+    B -- Chrome DevTools Protocol --> C[(Headless Chrome)];
+    C -- HTTPS --> D[gemini.google.com];
 ```
 
-## Setup (First-Time Login)
+## 🚀 Getting Started
 
-Before using the tool or connecting an MCP client, you must log in to your Google account within the isolated Chrome profile.
+### Prerequisites
 
-1. Run the login command:
-   ```bash
-   ./target/release/gemini-web-mcp login
-   ```
-2. A visible Chrome window will open.
-3. Sign in to your Google account and navigate to `https://gemini.google.com/app`.
-4. Once you see the Gemini chat interface, **close the browser window**. The session cookies are now saved.
+* **Rust Toolchain:** Install via [rustup](https://rustup.rs/) (`cargo`, `rustc`).
+* **Google Chrome** or **Chromium:** Must be installed in a standard location.
 
-## Usage (MCP Server)
+### Installation & First-Time Login
 
-You can configure any MCP-compliant client to use this server. Point the client to the compiled binary and the `serve-mcp` subcommand.
+> [!IMPORTANT]
+> You must log in **once** to grant the tool access to your Gemini session cookies.
 
-**Example for Claude Desktop (`claude_desktop_config.json`):**
+1.  **Clone the Repository:**
+    ```bash
+    git clone https://github.com/MiteshVasoya/gemini-web-mcp.git
+    cd gemini-web-mcp
+    ```
+
+2.  **Compile the Application:**
+    ```bash
+    cargo build --release
+    ```
+
+3.  **Run the Login Command:**
+    This will open a new, visible Chrome window.
+    ```bash
+    ./target/release/gemini-web-mcp login
+    ```
+
+4.  **Sign In:**
+    In the new Chrome window, sign in to your Google account. Once you see the Gemini chat interface, you can **close the window.** The session is now saved in the isolated profile.
+
+## ⚙️ Usage
+
+### MCP Server Mode
+
+Configure your AI agent to use the `serve-mcp` subcommand. The binary path should be absolute.
+
+<details>
+<summary><strong>Example: Hermes Agent (`~/.hermes/config.yaml`)</strong></summary>
+
+```yaml
+mcp:
+  servers:
+    - name: gemini_web
+      command: /path/to/gemini-web-mcp/target/release/gemini-web-mcp
+      args: ["serve-mcp"]
+      enabled: true
+```
+
+</details>
+
+<details>
+<summary><strong>Example: Cursor / Continue.dev (`config.json`)</strong></summary>
+
 ```json
 {
-  "mcpServers": {
-    "gemini_web": {
-      "command": "/path/to/gemini-web-mcp/target/release/gemini-web-mcp",
-      "args": ["serve-mcp"]
+  "customCommands": [
+    {
+      "name": "gemini",
+      "prompt": "{{input}}",
+      "description": "Chat with Gemini Web",
+      "client": {
+        "name": "stdio",
+        "path": "/path/to/gemini-web-mcp/target/release/gemini-web-mcp",
+        "args": ["chat", "{{input}}"]
+      }
     }
-  }
+  ]
 }
 ```
 
-### Provided MCP Tools
-* `gemini_web_chat`: Send a prompt to Gemini. Supports `model` selection (`carbon`, `neon`, `hydrogen`, `current`), `thinking` level (`low`, `medium`, `high`), and `new_chat` toggle.
-* `gemini_web_models`: Lists available models in the UI picker.
-* `gemini_web_new_chat`: Resets the active tab to a clean conversation.
+</details>
 
-## Usage (CLI)
+### Command-Line (CLI) Mode
 
-You can also use the tool directly from your terminal.
-
+First, start the background Chrome daemon:
 ```bash
-# Start the background CDP daemon
 ./target/release/gemini-web-mcp daemon
-
-# Send a chat message (uses current model by default)
-./target/release/gemini-web-mcp chat "Write a hello world in Rust"
-
-# Send a message explicitly using Gemini Carbon with High Thinking
-./target/release/gemini-web-mcp chat "Solve P vs NP" --model carbon --thinking high
 ```
 
-## Disclaimer & Limitations
+Then, you can interact with it from your terminal:
+```bash
+# Send a simple prompt
+./target/release/gemini-web-mcp chat "Explain the concept of WebAssembly in one paragraph."
 
-* **DOM Brittleness:** This tool relies on DOM selectors (`document.querySelector`) to interact with the Gemini web app. If Google updates the UI structure of `gemini.google.com`, the selectors in `src/main.rs` will need to be updated.
-* **Rate Limits:** This uses your personal or workspace web account. It enforces a local delay to prevent spam, but aggressive automated use could trigger Google's CAPTCHAs or temporary lockouts. Use responsibly as an advisory tool, not a high-throughput worker.
-* **Not Affiliated:** This is an unofficial tool and is not affiliated with, endorsed by, or supported by Google.
+# Use a specific model and thinking level
+./target/release/gemini-web-mcp chat "Debug this Rust code" --model carbon --thinking high
+
+# List available models in the web UI
+./target/release/gemini-web-mcp models
+```
+
+## ⚠️ Limitations & Disclaimers
+
+> [!WARNING]
+> **DOM Brittleness:** This tool automates a web UI. If Google engineers change the HTML structure or CSS selectors on `gemini.google.com`, this tool may break. Future updates will be required to adapt to such changes.
+
+> [!CAUTION]
+> **Use Responsibly:** This tool uses your personal or workspace web account. While it has built-in cooldowns, excessively aggressive use could still trigger Google's anti-bot measures, including CAPTCHAs or temporary account lockouts.
+
+This is an unofficial, community-driven tool and is not affiliated with, endorsed by, or supported by Google.

@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/MiteshVasoya/gemini-web-mcp/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/MiteshVasoya/gemini-web-mcp?style=for-the-badge&logo=github&color=blue"></a>
-  <a href="https://github.com/MiteshVasoya/gemini-web-mcp/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/MiteshVasoya/gemini-web-mcp?style=for-the-badge&color=blue"></a>
+  <a href="https://github.com/MiteshVasoya/gemini-web-mcp/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge"></a>
   <a href="https://www.rust-lang.org"><img alt="Rust" src="https://img.shields.io/badge/rust-1.78%2B-orange?style=for-the-badge&logo=rust"></a>
   <a href="#"><img alt="Keys" src="https://img.shields.io/badge/api_keys-ZERO-brightgreen?style=for-the-badge"></a>
 </p>
